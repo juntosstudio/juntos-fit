@@ -36,6 +36,8 @@ function App() {
   const [currentPage, setCurrentPage] =
     useState(PAGE_DASHBOARD)
 
+  const [weighInLaunch, setWeighInLaunch] = useState(0)
+
   const [weeklyReviewWeek, setWeeklyReviewWeek] =
     useState(null)
 
@@ -196,6 +198,7 @@ function App() {
 
       if (nextPage === PAGE_DAILY_CHECK_IN) {
         setDailyCheckInDate(route.dailyCheckInDate ?? null)
+        setWeighInLaunch(route.startAtWeight ? 1 : 0)
         setDailyCheckInReturnPage(
           route.dailyCheckInReturnPage ?? PAGE_DASHBOARD,
         )
@@ -221,6 +224,27 @@ function App() {
       window.removeEventListener('popstate', handlePopState)
     }
   }, [])
+
+  useEffect(() => {
+    if (!user?.id || dashboard?.profile?.id !== user.id || loadingDashboard || dashboardError) return
+
+    const url = new URL(window.location.href)
+    if (url.searchParams.get('check-in') !== 'weight') return
+
+    url.searchParams.delete('check-in')
+    window.history.replaceState(window.history.state, '', url)
+    if (!dashboard.plan || dashboard.todayCheckIn || dashboard.todayWeeklyCheckIn?.status === 'completed') return
+
+    setDailyCheckInDate(null)
+    setDailyCheckInReturnPage(PAGE_DASHBOARD)
+    setWeighInLaunch((launch) => launch + 1)
+    setCurrentPage(PAGE_DAILY_CHECK_IN)
+    window.history.replaceState({
+      ...window.history.state,
+      juntosPage: PAGE_DAILY_CHECK_IN,
+      juntosRoute: { startAtWeight: true },
+    }, '')
+  }, [user?.id, dashboard, loadingDashboard, dashboardError])
 
   function navigateToPage(nextPage, { replace = false, routeState = null } = {}) {
     if (!nextPage || nextPage === currentPage) {
@@ -408,6 +432,7 @@ function App() {
     date = null,
     returnPage = PAGE_DASHBOARD,
   ) {
+    setWeighInLaunch(0)
     setDailyCheckInDate(date)
     setDailyCheckInReturnPage(
       returnPage,
@@ -494,7 +519,8 @@ function App() {
 
     return (
       <DailyCheckInPage
-        key={`${selectedDailyDate}-${dashboard?.plan?.id ?? 'no-plan'}`}
+        key={`${selectedDailyDate}-${dashboard?.plan?.id ?? 'no-plan'}-${weighInLaunch}`}
+        startAtWeight={weighInLaunch > 0}
         plan={dashboard?.plan}
         target={dashboard?.target}
         cardioCompleted={
@@ -680,6 +706,8 @@ function App() {
     return (
       <PlanPage
         dashboard={dashboard}
+        userId={user.id}
+        onPlanClosed={refreshDashboard}
         onOpenToday={returnToDashboard}
         onOpenHistory={() =>
           navigateToPage(PAGE_PROGRESS)

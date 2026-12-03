@@ -415,3 +415,6 @@ enabled = true
 
 [functions.generate-weekly-coach-review]
 verify_jwt = false
+
+[functions.send-weigh-in-reminders]
+verify_jwt = false
