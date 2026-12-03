@@ -15,6 +15,8 @@ import {
   WEEKDAY_OPTIONS,
 } from '../utils/createPlanFlow'
 
+import { PlanLifecycle } from '../components/plan/PlanLifecycle'
+
 const MILLISECONDS_PER_DAY =
   24 * 60 * 60 * 1000
 
@@ -124,6 +126,8 @@ function PlanDetailRow({
 
 export function PlanPage({
   dashboard,
+  userId,
+  onPlanClosed,
   onOpenToday,
   onOpenHistory,
   onOpenSettings,
@@ -199,6 +203,8 @@ export function PlanPage({
         >
           Create Your Plan
         </button>
+
+        <PlanLifecycle userId={userId} />
 
         <nav
           className="bottom-navigation"
@@ -493,9 +499,13 @@ export function PlanPage({
         Check-In Settings
       </button>
 
-      <p className="plan-read-only-note">
-        Your active coaching targets are read-only for now.
-      </p>
+      <PlanLifecycle
+        userId={userId}
+        plan={plan}
+        planEndDate={planEndDate}
+        today={today}
+        onClosed={onPlanClosed}
+      />
 
       <nav
         className="bottom-navigation"

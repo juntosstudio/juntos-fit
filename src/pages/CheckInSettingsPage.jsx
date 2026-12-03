@@ -20,6 +20,7 @@ import {
   getErrorMessage,
   logDevelopmentError,
 } from '../utils/errors'
+import { WeighInReminderSettings } from '../components/WeighInReminderSettings'
 import '../styles/wizard.css'
 import '../styles/checkInSettings.css'
 
@@ -228,6 +229,7 @@ export function CheckInSettingsPage({
           Changing these settings never deletes answers
           from earlier check-ins.
         </p>
+        <WeighInReminderSettings key={userId} userId={userId} />
       </WizardPage>
 
       <nav
