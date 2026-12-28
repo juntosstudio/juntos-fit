@@ -353,18 +353,11 @@ export async function loadCheckInHistory(
     }
   }
 
+  const historyEnd = plan.status !== 'active' && plan.end_date && plan.end_date < today ? plan.end_date : today
   const rawCurrentWeek =
-    getHistoryWeekNumber(plan, today) ?? 1
+    getHistoryWeekNumber(plan, historyEnd) ?? 1
 
-  const programLength = Number(
-    plan.program_length_weeks,
-  )
-
-  const maxWeek =
-    Number.isInteger(programLength) &&
-    programLength > 0
-      ? Math.min(rawCurrentWeek, programLength)
-      : rawCurrentWeek
+  const maxWeek = rawCurrentWeek
 
   const lastDueDate =
     getWeeklyDueDate(plan, maxWeek)

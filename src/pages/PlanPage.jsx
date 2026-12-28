@@ -1,3 +1,4 @@
+import { PlanLifecycleCard } from '../components/PlanLifecycleCard'
 import {
   useEffect,
   useRef,
@@ -128,6 +129,7 @@ export function PlanPage({
   onOpenHistory,
   onOpenSettings,
   onCreatePlan,
+  onPlanChanged,
 }) {
   const today = getTodayDateKey()
   const profile = dashboard?.profile ?? null
@@ -213,7 +215,7 @@ export function PlanPage({
 
           <button
             type="button"
-            disabled
+            onClick={onOpenHistory}
           >
             Progress
           </button>
@@ -267,6 +269,7 @@ export function PlanPage({
 
   return (
     <main className="container plan-page">
+      <PlanLifecycleCard plan={plan} onChanged={onPlanChanged} onCreatePlan={onCreatePlan} />
       <details
         ref={planSelectorRef}
         className="plan-selector"

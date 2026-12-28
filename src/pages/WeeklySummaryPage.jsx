@@ -786,6 +786,7 @@ function getDevPreviewWeekNumber(plan) {
 }
 
 export function WeeklySummaryPage({
+  readOnly = false,
   plan,
   profile,
   initialWeekNumber,
@@ -1011,7 +1012,7 @@ export function WeeklySummaryPage({
           )
 
         if (
-          !proposal &&
+          !readOnly && !proposal &&
           !isPlanAdjustmentWindowExpired({
             weeklySubmittedAt:
               summary?.week?.submitted_at,
@@ -1050,6 +1051,7 @@ export function WeeklySummaryPage({
     summary?.week?.submitted_at,
     summary?.preview,
     coachReview,
+    readOnly,
     selectedWeek,
     completedWeeks,
   ])
@@ -1061,7 +1063,7 @@ export function WeeklySummaryPage({
     if (
       !weeklyCheckInId ||
       summary?.preview ||
-      summary?.coachReview
+      summary?.coachReview || readOnly
     ) {
       setCoachLoading(false)
       return undefined
@@ -1124,6 +1126,7 @@ export function WeeklySummaryPage({
     summary?.week?.id,
     summary?.preview,
     summary?.coachReview,
+    readOnly,
   ])
 
   async function retryCoachReview() {
@@ -1133,7 +1136,7 @@ export function WeeklySummaryPage({
     if (
       !weeklyCheckInId ||
       summary?.preview ||
-      coachLoading
+      coachLoading || readOnly
     ) {
       return
     }
@@ -1169,7 +1172,7 @@ export function WeeklySummaryPage({
   async function acceptRecommendation() {
     if (
       !planAdjustment?.id ||
-      acceptingPlanAdjustment
+      acceptingPlanAdjustment || readOnly
     ) {
       return
     }
@@ -1993,7 +1996,7 @@ export function WeeklySummaryPage({
                         <div className="weekly-plan-adjustment-actions">
                           <button
                             type="button"
-                            disabled={acceptingPlanAdjustment}
+                            disabled={acceptingPlanAdjustment || readOnly}
                             onClick={() =>
                               setShowAcceptConfirmation(true)
                             }
@@ -2003,7 +2006,7 @@ export function WeeklySummaryPage({
                           <button
                             type="button"
                             className="secondary-button"
-                            disabled={acceptingPlanAdjustment}
+                            disabled={acceptingPlanAdjustment || readOnly}
                             onClick={() =>
                               onOpenPlanAdjustment?.({
                                 weeklyCheckInId:
@@ -2022,7 +2025,7 @@ export function WeeklySummaryPage({
                         </small>
                       </>
                     ) : (
-                      planAdjustmentHandoff.buttonLabel && (
+                      !readOnly && planAdjustmentHandoff.buttonLabel && (
                         <button
                           type="button"
                           className="secondary-button"

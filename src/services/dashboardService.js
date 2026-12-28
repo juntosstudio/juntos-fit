@@ -3,6 +3,7 @@ import { loadCheckInSettings } from './checkInSettingsService'
 import {
   addDays,
   getReportingWeekForDate,
+  getReportingWeekNumber,
   getReportingWeekRange,
   getTodayDateKey,
   dateKeyToUtcMilliseconds,
@@ -701,12 +702,13 @@ async function loadPlanProgress(
   currentWeekNumber,
   today,
   currentTarget = null,
+  includeOverrun = false,
 ) {
   if (!currentWeekNumber) {
     return []
   }
 
-  const lastRelevantWeek =
+  const lastRelevantWeek = includeOverrun ? currentWeekNumber :
     Math.min(
       Number(
         plan.program_length_weeks,
@@ -1504,4 +1506,32 @@ export async function loadDashboardData(userId) {
   debug('Dashboard loaded successfully.', dashboard)
 
   return dashboard
+}
+
+export async function loadProgressPlans(userId) {
+  const { data, error } = await supabase.from('coaching_plans')
+    .select(PLAN_FIELDS).eq('user_id', userId)
+    .order('start_date', { ascending: false }).order('id', { ascending: false })
+  if (error) throw error
+  return data ?? []
+}
+
+// Historical views use their own plan context, never the active check-in context.
+export async function loadProgressForPlan(userId, plan) {
+  if (!userId || plan.user_id !== userId) throw new Error('This plan does not belong to your account.')
+  const today = getTodayDateKey()
+  const throughDate = plan.status !== 'active' && plan.end_date
+    ? (plan.end_date < today ? plan.end_date : today) : today
+  const [target, startCheckIn] = await Promise.all([
+    loadCurrentTarget(plan.id, throughDate), loadStartCheckIn(plan.id),
+  ])
+  const currentWeekNumber = getReportingWeekNumber(plan.start_date, plan.checkin_day, throughDate)
+  const [weeks, measurements, weightHistory, allWeightHistory, photoMarkers] = await Promise.all([
+    loadPlanProgress(plan, currentWeekNumber, throughDate, target, true),
+    loadPlanProgressMeasurements(plan, startCheckIn),
+    loadPlanWeightHistory(plan, today),
+    loadAllWeightHistory(userId, today),
+    loadPlanProgressPhotoMarkers(plan, startCheckIn),
+  ])
+  return { currentWeekNumber, weeks, measurements, weightHistory, allWeightHistory, photoMarkers }
 }

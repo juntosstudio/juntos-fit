@@ -1,3 +1,4 @@
+import { PlanLifecycleCard } from './components/PlanLifecycleCard'
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from './hooks/useAuth'
 import { useDashboard } from './hooks/useDashboard'
@@ -679,6 +680,7 @@ function App() {
   if (currentPage === PAGE_PLAN) {
     return (
       <PlanPage
+        onPlanChanged={refreshDashboard}
         dashboard={dashboard}
         onOpenToday={returnToDashboard}
         onOpenHistory={() =>
@@ -738,6 +740,7 @@ function App() {
   if (currentPage === PAGE_PROGRESS) {
     return (
       <ProgressPage
+        userId={user.id}
         dashboard={dashboard}
         onOpenToday={returnToDashboard}
         onOpenCurrentWeek={() =>
@@ -764,7 +767,12 @@ function App() {
   }
 
   return (
-    <DashboardPage
+    <>
+      <div className="container">
+        <PlanLifecycleCard onlyWhenDue plan={dashboard?.plan}
+          onChanged={refreshDashboard} onCreatePlan={() => navigateToPage(PAGE_CREATE_PLAN)} />
+      </div>
+      <DashboardPage
       dashboard={dashboard}
       loading={loadingDashboard}
       error={dashboardError}
@@ -796,6 +804,7 @@ function App() {
       }
       onSignOut={handleSignOut}
     />
+    </>
   )
 }
 

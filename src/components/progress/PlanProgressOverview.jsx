@@ -1097,7 +1097,7 @@ function WeightDashboardCard({ plan, measurements, weightHistory, onOpen }) {
       {start && latest ? (
         <div className="progress-weight-hero-footer">
           <span>Start {formatWeight(start.weight)}</span>
-          <span>Current plan</span>
+          <span>Selected plan</span>
         </div>
       ) : null}
     </section>
@@ -1206,7 +1206,7 @@ function WeightProgressDetail({ plan, measurements, weightHistory, allWeightHist
             <div className="weight-progress-summary-row">
               <div>
                 <span className="progress-dashboard-kicker">
-                  {range === 'PLAN' ? 'Current Plan' : 'Average'}
+                  {range === 'PLAN' ? 'Selected Plan' : 'Average'}
                 </span>
                 <strong className="weight-progress-summary-value">
                   {range === 'PLAN'

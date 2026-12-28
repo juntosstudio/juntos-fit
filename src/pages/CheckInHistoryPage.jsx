@@ -593,6 +593,7 @@ function HistoryItem({
   onCompleteDay,
   onOpenWeeklySummary,
   onResolved,
+  readOnly = false,
   unitSystem,
 }) {
   const [confirmUnavailable, setConfirmUnavailable] =
@@ -699,7 +700,7 @@ function HistoryItem({
 
       {item.type === 'daily' &&
         item.status === 'missing' &&
-        item.canComplete && (
+        !readOnly && item.canComplete && (
           <div className="history-missing-actions">
             <button
               type="button"
@@ -760,6 +761,8 @@ function HistoryItem({
 }
 
 export function CheckInHistoryPage({
+  readOnly = false,
+  backLabel = "Back to Today",
   userId,
   plan,
   profile,
@@ -846,7 +849,7 @@ export function CheckInHistoryPage({
           className="text-button"
           onClick={onOpenToday}
         >
-          ← Back to Today
+          ← {backLabel}
         </button>
 
         <header className="checkin-history-header">
@@ -946,6 +949,7 @@ export function CheckInHistoryPage({
                         onOpenWeeklySummary
                       }
                       onResolved={load}
+                      readOnly={readOnly}
                       unitSystem={unitSystem}
                     />
                   ))}

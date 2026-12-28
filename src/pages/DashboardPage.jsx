@@ -575,7 +575,7 @@ export function DashboardPage({
           Today
         </button>
 
-        <button type="button" onClick={onOpenHistory} disabled={!plan}>
+        <button type="button" onClick={onOpenHistory}>
           Progress
         </button>
 
