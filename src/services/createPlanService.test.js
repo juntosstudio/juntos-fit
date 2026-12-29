@@ -60,6 +60,7 @@ describe('createPlanService', () => {
           fat_grams: '60',
           weekly_cardio_target_minutes: '90',
           weekly_workout_target: '3',
+          track_water: true,
           daily_water_goal_oz: '80',
         },
       )
@@ -87,6 +88,48 @@ describe('createPlanService', () => {
     )
 
     expect(planId).toBe('plan-123')
+  })
+
+  test('sends null for the water goal when tracking is disabled', async () => {
+    mocks.rpc.mockResolvedValue({
+      data: 'plan-456',
+      error: null,
+    })
+
+    const planId = await createCoachingPlan(
+      'user-1',
+      {
+        track_water: false,
+        daily_water_goal_oz: '',
+      },
+    )
+
+    expect(mocks.rpc).toHaveBeenCalledWith(
+      'create_coaching_plan_with_targets',
+      expect.objectContaining({
+        p_daily_water_goal_oz: null,
+      }),
+    )
+    expect(planId).toBe('plan-456')
+  })
+
+  test('does not reuse a stale water goal when tracking is off', async () => {
+    mocks.rpc.mockResolvedValue({
+      data: 'plan-789',
+      error: null,
+    })
+
+    await createCoachingPlan('user-1', {
+      track_water: false,
+      daily_water_goal_oz: '80',
+    })
+
+    expect(mocks.rpc).toHaveBeenCalledWith(
+      'create_coaching_plan_with_targets',
+      expect.objectContaining({
+        p_daily_water_goal_oz: null,
+      }),
+    )
   })
 
   test('propagates an RPC error', async () => {
