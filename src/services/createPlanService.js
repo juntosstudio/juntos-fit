@@ -53,9 +53,13 @@ export async function createCoachingPlan(
         p_weekly_workout_target: Number(
           plan.weekly_workout_target,
         ),
-        p_daily_water_goal_oz: Number(
-          plan.daily_water_goal_oz,
-        ),
+        // Water tracking is optional. An empty input must
+        // stay null rather than being converted to zero,
+        // which violates the database's positive-goal check.
+        p_daily_water_goal_oz:
+          plan.track_water === true
+            ? Number(plan.daily_water_goal_oz)
+            : null,
       },
     )
 
