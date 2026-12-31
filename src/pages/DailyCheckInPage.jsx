@@ -47,6 +47,7 @@ export function DailyCheckInPage({
   cardioCompleted,
   settings,
   checkinDate = null,
+  startAtWeight = false,
   completionReturnLabel = 'Back to Dashboard',
   onSaved,
   onBack,
@@ -217,6 +218,7 @@ export function DailyCheckInPage({
     if (
       loading ||
       isEditing ||
+      startAtWeight ||
       !resumeStep
     ) {
       return
@@ -235,6 +237,7 @@ export function DailyCheckInPage({
     isEditing,
     loading,
     resumeStep,
+    startAtWeight,
     steps,
   ])
 
