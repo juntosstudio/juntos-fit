@@ -1,0 +1,98 @@
+/* Vertical scroll-snap wheel, sized for touch without a dropdown. */
+.weigh-in-snooze {
+  margin: 0.5rem 0 1rem;
+  text-align: center;
+}
+
+.weigh-in-snooze-dialog {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: 1rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.weigh-in-snooze-dialog h3 {
+  margin: 0;
+  color: var(--color-primary-dark);
+}
+
+.weigh-in-snooze-help {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.86rem;
+}
+
+.weigh-in-wheel-shell {
+  position: relative;
+  width: min(100%, 13rem);
+  height: 132px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-background);
+}
+
+.weigh-in-wheel-highlight {
+  position: absolute;
+  z-index: 0;
+  inset: 44px 0 auto;
+  height: 44px;
+  border-top: 1px solid var(--color-interaction);
+  border-bottom: 1px solid var(--color-interaction);
+  background: var(--color-accent-soft);
+  pointer-events: none;
+}
+
+.weigh-in-wheel {
+  position: relative;
+  z-index: 1;
+  height: 132px;
+  margin: 0;
+  padding: 44px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  list-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.weigh-in-wheel::-webkit-scrollbar {
+  display: none;
+}
+
+.weigh-in-wheel li {
+  display: flex;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  scroll-snap-align: center;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.weigh-in-wheel li[aria-selected="true"] {
+  color: var(--color-primary-dark);
+  font-size: 1.28rem;
+  font-weight: 800;
+}
+
+.weigh-in-wheel:focus-visible {
+  outline: 2px solid var(--color-interaction);
+  outline-offset: -2px;
+}
+
+.weigh-in-snooze-actions {
+  display: grid;
+  width: 100%;
+  gap: 0.55rem;
+}
+
+.weigh-in-snooze-actions button {
+  width: 100%;
+}
