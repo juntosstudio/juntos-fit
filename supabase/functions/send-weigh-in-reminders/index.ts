@@ -58,15 +58,13 @@ Deno.serve(async (request) => {
         })
       } catch (cause) {
         const status = (cause as { statusCode?: number }).statusCode
-        const query = supabase.from('weigh_in_reminders')
-        const constraint = (q: ReturnType<typeof supabase.from>) => q
-          .eq('user_id', row.user_id)
-          .eq('endpoint', row.endpoint)
-          .eq('last_sent_on', row.sent_on)
-
         // Invalid or expired endpoint: stop bothering the push provider.
         if (status === 404 || status === 410) {
-          const { error: cleanupError } = await constraint(query.delete())
+          const { error: cleanupError } = await supabase
+            .from('weigh_in_reminders').delete()
+            .eq('user_id', row.user_id)
+            .eq('endpoint', row.endpoint)
+            .eq('last_sent_on', row.sent_on)
           if (cleanupError) failed += 1
           return
         }
@@ -76,7 +74,11 @@ Deno.serve(async (request) => {
         const patch = row.dispatch_kind === 'snooze'
           ? { next_snooze_at: new Date(Date.now() + 60_000).toISOString() }
           : { last_sent_on: null }
-        const { error: retryError } = await constraint(query.update(patch))
+        const { error: retryError } = await supabase
+          .from('weigh_in_reminders').update(patch)
+          .eq('user_id', row.user_id)
+          .eq('endpoint', row.endpoint)
+          .eq('last_sent_on', row.sent_on)
           .is('next_snooze_at', null)
         failed += 1
         if (retryError) console.error('Reminder requeue failed', retryError.code)
