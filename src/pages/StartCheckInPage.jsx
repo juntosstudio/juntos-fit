@@ -19,6 +19,7 @@ import {
   START_VALIDATED_MEASUREMENT_FIELDS,
 } from '../utils/measurementValidation'
 import { formatDate } from '../utils/formatters'
+import { WeighInSnooze } from '../components/WeighInSnooze'
 import '../styles/wizard.css'
 import '../styles/startCheckIn.css'
 
@@ -95,6 +96,9 @@ function hasStartedProgress(form, photos) {
 // Displays the guided Start Check-In wizard.
 export function StartCheckInPage({
   plan,
+  userId,
+  startAtWeight = false,
+  openSnoozeInitially = false,
   onSaved,
   onBack,
 }) {
@@ -128,7 +132,7 @@ export function StartCheckInPage({
   )
 
   const [currentStep, setCurrentStep] =
-    useState(STEP.TIPS)
+    useState(startAtWeight ? STEP.WEIGHT : STEP.TIPS)
   const [reviewing, setReviewing] =
     useState(false)
   const [completionType, setCompletionType] =
@@ -265,6 +269,7 @@ export function StartCheckInPage({
     if (
       loading ||
       isCompleted ||
+      startAtWeight ||
       !resumeStep
     ) {
       return
@@ -871,6 +876,10 @@ export function StartCheckInPage({
         <p>
           Question {safeIndex + 1} of {steps.length}
         </p>
+
+        {startAtWeight && activeStep === STEP.WEIGHT && !previewing && !isCompleted && (
+          <WeighInSnooze userId={userId} openInitially={openSnoozeInitially} />
+        )}
 
         <div id="start-checkin-wizard-step">
           <StartCheckInStep

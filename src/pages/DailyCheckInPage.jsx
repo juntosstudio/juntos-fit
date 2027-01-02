@@ -34,6 +34,7 @@ import {
 import {
   formatDate,
 } from '../utils/formatters'
+import { WeighInSnooze } from '../components/WeighInSnooze'
 import '../styles/wizard.css'
 
 const DAILY_MEASUREMENT_INPUT_IDS = {
@@ -43,6 +44,9 @@ const DAILY_MEASUREMENT_INPUT_IDS = {
 // Displays the guided, one-question-at-a-time check-in.
 export function DailyCheckInPage({
   plan,
+  userId,
+  startAtWeight = false,
+  openSnoozeInitially = false,
   target,
   cardioCompleted,
   settings,
@@ -217,6 +221,7 @@ export function DailyCheckInPage({
     if (
       loading ||
       isEditing ||
+      startAtWeight ||
       !resumeStep
     ) {
       return
@@ -761,6 +766,9 @@ export function DailyCheckInPage({
           ) : null
         }
       >
+        {startAtWeight && activeStep === STEP.WEIGHT && !previewing && !isEditing && (
+          <WeighInSnooze userId={userId} openInitially={openSnoozeInitially} />
+        )}
         <div
           id="daily-checkin-wizard-step"
         >
