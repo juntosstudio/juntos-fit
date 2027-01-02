@@ -36,6 +36,8 @@ const PAGE_PLAN_ADJUSTMENT = 'plan-adjustment'
 function App() {
   const [currentPage, setCurrentPage] =
     useState(PAGE_DASHBOARD)
+  const [weighInLaunch, setWeighInLaunch] = useState(0)
+  const [openSnoozeInitially, setOpenSnoozeInitially] = useState(false)
 
   const [weeklyReviewWeek, setWeeklyReviewWeek] =
     useState(null)
@@ -196,6 +198,8 @@ function App() {
       }
 
       if (nextPage === PAGE_DAILY_CHECK_IN) {
+        setWeighInLaunch(route.startAtWeight ? 1 : 0)
+        setOpenSnoozeInitially(route.openSnoozeInitially === true)
         setDailyCheckInDate(route.dailyCheckInDate ?? null)
         setDailyCheckInReturnPage(
           route.dailyCheckInReturnPage ?? PAGE_DASHBOARD,
@@ -222,6 +226,36 @@ function App() {
       window.removeEventListener('popstate', handlePopState)
     }
   }, [])
+
+  // A push notification opens directly at the weight question.
+  // The snooze action opens the same page with the wheel expanded.
+  // Process this only after the authenticated dashboard is loaded.
+  useEffect(() => {
+    if (!user?.id || dashboard?.profile?.id !== user.id ||
+        loadingDashboard || dashboardError) return
+
+    const url = new URL(window.location.href)
+    if (url.searchParams.get('check-in') !== 'weight') return
+    const showSnooze = url.searchParams.get('reminder') === 'snooze'
+    url.searchParams.delete('check-in')
+    url.searchParams.delete('reminder')
+    window.history.replaceState(window.history.state, '', url)
+
+    if (!dashboard.plan || dashboard.todayCheckIn ||
+        dashboard.todayWeeklyCheckIn?.status === 'completed') return
+
+    setDailyCheckInDate(null)
+    setDailyCheckInReturnPage(PAGE_DASHBOARD)
+    setWeighInLaunch((n) => n + 1)
+    setOpenSnoozeInitially(showSnooze)
+    setCurrentPage(PAGE_DAILY_CHECK_IN)
+    window.history.replaceState({
+      ...window.history.state,
+      juntosApp: true,
+      juntosPage: PAGE_DAILY_CHECK_IN,
+      juntosRoute: { startAtWeight: true, openSnoozeInitially: showSnooze },
+    }, '')
+  }, [user?.id, dashboard, loadingDashboard, dashboardError])
 
   function navigateToPage(nextPage, { replace = false, routeState = null } = {}) {
     if (!nextPage || nextPage === currentPage) {
@@ -409,6 +443,8 @@ function App() {
     date = null,
     returnPage = PAGE_DASHBOARD,
   ) {
+    setWeighInLaunch(0)
+    setOpenSnoozeInitially(false)
     setDailyCheckInDate(date)
     setDailyCheckInReturnPage(
       returnPage,
@@ -495,7 +531,10 @@ function App() {
 
     return (
       <DailyCheckInPage
-        key={`${selectedDailyDate}-${dashboard?.plan?.id ?? 'no-plan'}`}
+        key={`${selectedDailyDate}-${dashboard?.plan?.id ?? 'no-plan'}-${weighInLaunch}`}
+        userId={user.id}
+        startAtWeight={weighInLaunch > 0}
+        openSnoozeInitially={openSnoozeInitially}
         plan={dashboard?.plan}
         target={dashboard?.target}
         cardioCompleted={
