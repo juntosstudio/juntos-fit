@@ -203,7 +203,6 @@ function App() {
       }
 
       if (nextPage === PAGE_DAILY_CHECK_IN) {
-        setOpenSnoozeInitially(route.openSnoozeInitially === true)
         setDailyCheckInDate(route.dailyCheckInDate ?? null)
         setDailyCheckInReturnPage(
           route.dailyCheckInReturnPage ?? PAGE_DASHBOARD,
