@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
@@ -72,6 +72,7 @@ describe('weigh-in reminder snooze wheel', () => {
     const button = await screen.findByRole('button', {
       name: 'Remind me in 10 min',
     })
+    await waitFor(() => expect(button.disabled).toBe(false))
     fireEvent.click(button)
 
     expect(mocks.rpc).toHaveBeenCalledWith(
