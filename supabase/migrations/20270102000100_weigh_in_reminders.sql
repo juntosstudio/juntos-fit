@@ -84,10 +84,15 @@ as $$
     and exists (
       select 1
       from public.coaching_plans p
-      join public.start_checkins s
-        on s.coaching_plan_id = p.id and s.status = 'completed'
+      left join public.start_checkins s
+        on s.coaching_plan_id = p.id
       where p.user_id = r.user_id and p.status = 'active'
-        and p.start_date < local_time.value::date
+        and p.start_date <= local_time.value::date
+        and (
+          (p.start_date = local_time.value::date and
+            (s.status is null or s.status <> 'completed'))
+          or (p.start_date < local_time.value::date and s.status = 'completed')
+        )
         and local_time.value::date
           <= coalesce(p.end_date, p.start_date + p.program_length_weeks * 7)
         and not exists (
@@ -145,7 +150,7 @@ begin
     raise exception 'Sign in to snooze your reminder.';
   end if;
 
-  if p_minutes < 5 or p_minutes > 60 or p_minutes % 5 <> 0 then
+  if p_minutes is null or p_minutes < 5 or p_minutes > 60 or p_minutes % 5 <> 0 then
     raise exception 'Choose 5 to 60 minutes in 5-minute increments.';
   end if;
 
@@ -176,10 +181,14 @@ begin
   if not exists (
     select 1
     from public.coaching_plans p
-    join public.start_checkins s
-      on s.coaching_plan_id = p.id and s.status = 'completed'
+    left join public.start_checkins s on s.coaching_plan_id = p.id
     where p.user_id = auth.uid() and p.status = 'active'
-      and p.start_date < v_today
+      and p.start_date <= v_today
+      and (
+        (p.start_date = v_today and
+          (s.status is null or s.status <> 'completed'))
+        or (p.start_date < v_today and s.status = 'completed')
+      )
       and v_today <= coalesce(p.end_date, p.start_date + p.program_length_weeks * 7)
       and not exists (
         select 1 from public.daily_checkins d
