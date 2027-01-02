@@ -339,6 +339,13 @@ export function DashboardPage({
             </section>
           )}
 
+          {showStartCheckIn && today < plan.start_date && (
+            <section className="dashboard-plan-start-notice" aria-label="Upcoming plan start date">
+              <strong>Your plan starts {formatDate(plan.start_date)}</strong>
+              <p>Your Start Day Check-In will open on that date.</p>
+            </section>
+          )}
+
           {showStartCheckIn && (
             <section
               className="dashboard-check-in"
@@ -499,6 +506,7 @@ export function DashboardPage({
             </section>
           )}
 
+          {today >= plan.start_date && (
           <PlanProgress
             plan={plan}
             currentWeekNumber={
@@ -516,6 +524,7 @@ export function DashboardPage({
             onOpenWeeklyCheckIn={onOpenWeeklyCheckIn}
             onShowAllWeeks={onOpenHistory}
           />
+          )}
 
           {import.meta.env.DEV && (
             <details className="dashboard-dev-tools">
