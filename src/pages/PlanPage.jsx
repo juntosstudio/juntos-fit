@@ -269,7 +269,6 @@ export function PlanPage({
 
   return (
     <main className="container plan-page">
-      <PlanLifecycleCard plan={plan} onChanged={onPlanChanged} onCreatePlan={onCreatePlan} />
       <details
         ref={planSelectorRef}
         className="plan-selector"
@@ -495,6 +494,8 @@ export function PlanPage({
       >
         Check-In Settings
       </button>
+
+      <PlanLifecycleCard plan={plan} onChanged={onPlanChanged} onCreatePlan={onCreatePlan} />
 
       <p className="plan-read-only-note">
         Your active coaching targets are read-only for now.

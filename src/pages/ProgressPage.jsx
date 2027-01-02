@@ -77,6 +77,16 @@ export function ProgressPage({
     <>
       <main className="container plan-progress-page">
         <h1>Your Progress</h1>
+        {loading && <p role="status">Loading your progress...</p>}
+        {error && <p role="alert">{error}</p>}
+        {!loading && !error && !plans.length && <p>Your progress will appear after you create your first plan.</p>}
+        {!loading && progress && plan && <>
+          <PlanProgressOverview key={plan.id} plan={plan} {...progress}
+            onOpenCurrentWeek={isActive ? onOpenCurrentWeek : null}
+            onOpenWeeklyReview={openReview}
+            onOpenWeeklyCheckIn={isActive ? onOpenWeeklyCheckIn : null} />
+          <ProgressPhotos key={plan.id} userId={ownerId} planId={plan.id} />
+        </>}
         {plans.length > 0 && <section className="plan-card">
           <label htmlFor="progress-plan">View a plan</label>
           <select id="progress-plan" value={selectedId}
@@ -89,16 +99,6 @@ export function ProgressPage({
           <button type="button" onClick={() => setView('history')}>View check-in history</button>
           <button type="button" onClick={() => openReview(null)}>View weekly reviews</button>
         </section>}
-        {loading && <p role="status">Loading your progress...</p>}
-        {error && <p role="alert">{error}</p>}
-        {!loading && !error && !plans.length && <p>Your progress will appear after you create your first plan.</p>}
-        {!loading && progress && plan && <>
-          <PlanProgressOverview key={plan.id} plan={plan} {...progress}
-            onOpenCurrentWeek={isActive ? onOpenCurrentWeek : null}
-            onOpenWeeklyReview={openReview}
-            onOpenWeeklyCheckIn={isActive ? onOpenWeeklyCheckIn : null} />
-          <ProgressPhotos key={plan.id} userId={ownerId} planId={plan.id} />
-        </>}
       </main>
       <nav className="bottom-navigation" aria-label="Main navigation">
         <button type="button" onClick={onOpenToday}>Today</button>
