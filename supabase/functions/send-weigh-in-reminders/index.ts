@@ -5,7 +5,11 @@ import { timingSafeEqual } from 'node:crypto'
 type Reminder = {
   user_id: string
   endpoint: string
-  subscription: Record<string, unknown>
+  subscription: {
+    endpoint: string
+    expirationTime?: number | null
+    keys: { p256dh: string; auth: string }
+  }
   sent_on: string
   snoozes_used: number
   dispatch_kind: 'initial' | 'snooze'
