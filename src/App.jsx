@@ -197,8 +197,12 @@ function App() {
         setWeeklyCheckInDate(route.weeklyCheckInDate ?? null)
       }
 
-      if (nextPage === PAGE_DAILY_CHECK_IN) {
+      if ([PAGE_DAILY_CHECK_IN, PAGE_START_CHECK_IN].includes(nextPage)) {
         setWeighInLaunch(route.startAtWeight ? 1 : 0)
+        setOpenSnoozeInitially(route.openSnoozeInitially === true)
+      }
+
+      if (nextPage === PAGE_DAILY_CHECK_IN) {
         setOpenSnoozeInitially(route.openSnoozeInitially === true)
         setDailyCheckInDate(route.dailyCheckInDate ?? null)
         setDailyCheckInReturnPage(
@@ -241,18 +245,25 @@ function App() {
     url.searchParams.delete('reminder')
     window.history.replaceState(window.history.state, '', url)
 
-    if (!dashboard.plan || dashboard.todayCheckIn ||
-        dashboard.todayWeeklyCheckIn?.status === 'completed') return
+    if (!dashboard.plan) return
+    const today = getTodayDateKey()
+    const baselineDue = dashboard.plan.start_date === today &&
+      dashboard.startCheckIn?.status !== 'completed'
+    if (!baselineDue && (dashboard.todayCheckIn ||
+        dashboard.todayWeeklyCheckIn?.status === 'completed')) return
+    if (dashboard.plan.start_date > today) return
 
+    const destination = baselineDue
+      ? PAGE_START_CHECK_IN : PAGE_DAILY_CHECK_IN
     setDailyCheckInDate(null)
     setDailyCheckInReturnPage(PAGE_DASHBOARD)
     setWeighInLaunch((n) => n + 1)
     setOpenSnoozeInitially(showSnooze)
-    setCurrentPage(PAGE_DAILY_CHECK_IN)
+    setCurrentPage(destination)
     window.history.replaceState({
       ...window.history.state,
       juntosApp: true,
-      juntosPage: PAGE_DAILY_CHECK_IN,
+      juntosPage: destination,
       juntosRoute: { startAtWeight: true, openSnoozeInitially: showSnooze },
     }, '')
   }, [user?.id, dashboard, loadingDashboard, dashboardError])
@@ -634,7 +645,10 @@ function App() {
   if (currentPage === PAGE_START_CHECK_IN) {
     return (
       <StartCheckInPage
-        key={`${activeDate}-${dashboard?.plan?.id ?? 'no-plan'}`}
+        key={`${activeDate}-${dashboard?.plan?.id ?? 'no-plan'}-${weighInLaunch}`}
+        userId={user.id}
+        startAtWeight={weighInLaunch > 0}
+        openSnoozeInitially={openSnoozeInitially}
         plan={dashboard?.plan}
         onSaved={refreshDashboard}
         onBack={() => goBackPage(PAGE_DASHBOARD)}
