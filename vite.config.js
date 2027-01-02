@@ -7,6 +7,7 @@ export default defineConfig({
       registerType: 'prompt',
       injectRegister: false,
       manifest: false,
+      workbox: { importScripts: ['weigh-in-push.js'] },
     }),
   ],
 })
